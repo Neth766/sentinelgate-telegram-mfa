@@ -1,0 +1,32 @@
+# Reference deployment stack. NOT required for development.
+# Provide secrets via an untracked .env file next to this compose file.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sentinelgate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: sentinelgate
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U sentinelgate"], interval: 5s, retries: 10 }
+  api:
+    build: { context: ., dockerfile: Dockerfile.backend }
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      SG_ENVIRONMENT: ${SG_ENVIRONMENT:-production}
+      SG_DATABASE_URL: postgresql+psycopg://sentinelgate:${POSTGRES_PASSWORD}@db:5432/sentinelgate
+      SG_SECRET_KEY: ${SG_SECRET_KEY:?set SG_SECRET_KEY}
+      SG_PUBLIC_URL: ${SG_PUBLIC_URL:?set SG_PUBLIC_URL}
+      SG_ALLOWED_ORIGINS: '["${SG_PUBLIC_URL}"]'
+      SG_COOKIE_SECURE: "true"
+      SG_TRUST_PROXY_HEADERS: "true"
+      SG_TELEGRAM_MODE: ${SG_TELEGRAM_MODE:-webhook}
+      SG_TELEGRAM_BOT_TOKEN: ${SG_TELEGRAM_BOT_TOKEN:?set SG_TELEGRAM_BOT_TOKEN}
+      SG_TELEGRAM_BOT_USERNAME: ${SG_TELEGRAM_BOT_USERNAME:?set SG_TELEGRAM_BOT_USERNAME}
+      SG_TELEGRAM_WEBHOOK_SECRET: ${SG_TELEGRAM_WEBHOOK_SECRET:?set SG_TELEGRAM_WEBHOOK_SECRET}
+  web:
+    build: { context: ., dockerfile: Dockerfile.frontend }
+    depends_on: [api]
+    ports: ["8080:80"]
+volumes:
+  pgdata:

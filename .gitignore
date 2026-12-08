@@ -1,0 +1,30 @@
+# secrets & local state
+.env
+.env.*
+!.env.example
+*.env.local
+*.db
+*.db-*
+*.sqlite3
+*.log
+*.pem
+*.key
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+# node
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+# os/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+sbom*.json

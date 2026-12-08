@@ -1,0 +1,188 @@
+/*
+ * SentinelGate design system
+ * --------------------------------------------------------------
+ * Typeface: IBM Plex Sans (UI) + IBM Plex Mono (identifiers, codes, IPs).
+ * Palette: graphite neutrals + one cobalt "signal" accent. Status colours are
+ * reserved for meaning (ok / warn / crit) and never used decoratively.
+ * Radius scale: 6 / 10 / 14. Spacing on a 4px grid.
+ * Every colour is a CSS variable so light/dark share one component layer.
+ */
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="dark"] {
+  --bg: #0a0d13;
+  --bg-grid: rgba(120, 140, 180, 0.05);
+  --surface: #10141c;
+  --surface-2: #161b25;
+  --surface-3: #1d2330;
+  --border: #232a37;
+  --border-strong: #303848;
+  --text: #e7eaf0;
+  --text-muted: #8a93a6;
+  --text-faint: #5d6678;
+  --accent: #5b8cff;
+  --accent-strong: #7aa2ff;
+  --accent-soft: rgba(91, 140, 255, 0.14);
+  --accent-contrast: #061024;
+  --ok: #34c77b;
+  --ok-soft: rgba(52, 199, 123, 0.13);
+  --warn: #f0a63a;
+  --warn-soft: rgba(240, 166, 58, 0.14);
+  --crit: #f0605a;
+  --crit-soft: rgba(240, 96, 90, 0.14);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  --focus: 0 0 0 3px rgba(91, 140, 255, 0.45);
+  --chart-1: #5b8cff;
+  --chart-2: #f0605a;
+  --chart-3: #f0a63a;
+}
+
+[data-theme="light"] {
+  --bg: #f4f5f8;
+  --bg-grid: rgba(30, 45, 80, 0.045);
+  --surface: #ffffff;
+  --surface-2: #f6f7fa;
+  --surface-3: #eceef3;
+  --border: #e1e4ea;
+  --border-strong: #cdd2db;
+  --text: #0f1420;
+  --text-muted: #566072;
+  --text-faint: #8a93a3;
+  --accent: #2452db;
+  --accent-strong: #1b42b8;
+  --accent-soft: rgba(36, 82, 219, 0.09);
+  --accent-contrast: #ffffff;
+  --ok: #138a4d;
+  --ok-soft: rgba(19, 138, 77, 0.1);
+  --warn: #b26a05;
+  --warn-soft: rgba(178, 106, 5, 0.1);
+  --crit: #c8322c;
+  --crit-soft: rgba(200, 50, 44, 0.09);
+  --shadow: 0 1px 2px rgba(15, 20, 32, 0.05), 0 8px 24px -12px rgba(15, 20, 32, 0.12);
+  --focus: 0 0 0 3px rgba(36, 82, 219, 0.28);
+  --chart-1: #2452db;
+  --chart-2: #c8322c;
+  --chart-3: #c47a0c;
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-crit: var(--crit);
+  --color-crit-soft: var(--crit-soft);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --text-2xs: 0.6875rem;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss02", "tnum";
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: 6px;
+}
+
+/* Grid/flex children may shrink below their content width (prevents mobile overflow). */
+.grid > * {
+  min-width: 0;
+}
+
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.grid-backdrop {
+  background-image:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 var(--accent-soft); }
+  70% { box-shadow: 0 0 0 10px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+.animate-rise { animation: rise 0.28s ease-out both; }
+.animate-pop { animation: pop 0.18s ease-out both; }
+.animate-pulse-ring { animation: pulse-ring 2s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}

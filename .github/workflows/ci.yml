@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: sg, POSTGRES_PASSWORD: sg, POSTGRES_DB: sg }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U sg" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: backend/requirements-dev.txt }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check app tests
+      - run: pytest -q
+      - name: Migrations apply on PostgreSQL
+        env:
+          SG_SECRET_KEY: ci-only-secret-key-0123456789-abcdefghij
+          SG_DATABASE_URL: postgresql+psycopg://sg:sg@localhost:5432/sg
+          SG_ENVIRONMENT: test
+          SG_TELEGRAM_MODE: disabled
+        run: python -m app.cli migrate
+      - name: Dependency audit
+        run: pip-audit -r requirements.txt
+      - name: SBOM (CycloneDX)
+        run: cyclonedx-py requirements requirements.txt -o sbom-backend.json
+      - uses: actions/upload-artifact@v4
+        with: { name: sbom-backend, path: backend/sbom-backend.json }
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Backend for E2E
+        working-directory: backend
+        run: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+      - working-directory: frontend
+        run: npm ci
+      - working-directory: frontend
+        run: npm run typecheck && npm run build
+      - working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high
+      - working-directory: frontend
+        run: npx playwright install --with-deps chromium && npx playwright test
+        env: { PW_CHANNEL: "" }
+      - working-directory: frontend
+        run: npx --yes @cyclonedx/cyclonedx-npm --omit dev --output-file sbom-frontend.json
+      - uses: actions/upload-artifact@v4
+        with: { name: sbom-frontend, path: frontend/sbom-frontend.json }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-traces, path: frontend/test-results }
