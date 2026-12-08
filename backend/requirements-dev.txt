@@ -1,6 +1,6 @@
 -r requirements.txt
-pytest>=8.3
-hypothesis>=6.100
-ruff>=0.8
-pip-audit>=2.7
-cyclonedx-bom>=5.0
+pytest>=9.2.0
+hypothesis>=6.170.28
+ruff>=0.17.6
+pip-audit>=2.10.1
+cyclonedx-bom>=9.0.2
