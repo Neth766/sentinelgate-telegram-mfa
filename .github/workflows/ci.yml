@@ -36,7 +36,7 @@ jobs:
         run: pip-audit -r requirements.txt
       - name: SBOM (CycloneDX)
         run: cyclonedx-py requirements requirements.txt -o sbom-backend.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: sbom-backend, path: backend/sbom-backend.json }
 
   frontend:
@@ -61,8 +61,8 @@ jobs:
         env: { PW_CHANNEL: "" }
       - working-directory: frontend
         run: npx --yes @cyclonedx/cyclonedx-npm --omit dev --output-file sbom-frontend.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: sbom-frontend, path: frontend/sbom-frontend.json }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: playwright-traces, path: frontend/test-results }
